@@ -756,12 +756,10 @@ func (lc *listController) renderContent(window *internal.Window, visibleItems []
 		lc.renderSelectedItemImage(renderer, lc.Options.Items[lc.Options.SelectedIndex].ImageFilename)
 	}
 
-	// Filter footer items: hide confirm button when multiselect is active with no selections
-	footerItems := lc.Options.FooterHelpItems
+	// Filter footer items: hide multi-select-only items outside multiselect, and
+	// the confirm button when multiselect is active with no selections
+	footerItems := lc.filterFooterItems(lc.Options.FooterHelpItems)
 	centerSingleItem := len(lc.Options.FooterHelpItems) == 1
-	if lc.MultiSelect && len(lc.SelectedItems) == 0 {
-		footerItems = lc.filterConfirmButton(lc.Options.FooterHelpItems)
-	}
 
 	renderFooter(renderer, internal.Fonts.SmallFont, footerItems, lc.Options.Margins.Bottom, true, centerSingleItem)
 }
@@ -1168,12 +1166,16 @@ func (lc *listController) getTextColor(focused bool) sdl.Color {
 	return internal.GetTheme().TextColor
 }
 
-func (lc *listController) filterConfirmButton(items []FooterHelpItem) []FooterHelpItem {
+func (lc *listController) filterFooterItems(items []FooterHelpItem) []FooterHelpItem {
 	filtered := make([]FooterHelpItem, 0, len(items))
 	for _, item := range items {
-		if !item.IsConfirmButton {
-			filtered = append(filtered, item)
+		if item.MultiSelectOnly && !lc.MultiSelect {
+			continue
 		}
+		if item.IsConfirmButton && lc.MultiSelect && len(lc.SelectedItems) == 0 {
+			continue
+		}
+		filtered = append(filtered, item)
 	}
 	return filtered
 }

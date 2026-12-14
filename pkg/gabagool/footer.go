@@ -22,12 +22,14 @@ const (
 // HelpText is the text that will be displayed in the outer pill to the right of the button.
 // HelpTextDynamic is an override that when set takes precedence over HelpText. Useful if labels need to change
 // IsConfirmButton marks this item as the confirm/start button, which can be hidden in multiselect mode when nothing is selected.
+// MultiSelectOnly shows the item only while a list is in multi-select mode.
 // Show is an optional atomic boolean that controls visibility. When not nil and false, the item is not rendered.
 type FooterHelpItem struct {
 	HelpText        string
 	HelpTextDynamic *uatomic.String
 	ButtonName      string
 	IsConfirmButton bool
+	MultiSelectOnly bool
 	Show            *atomic.Bool
 	Group           FooterGroup
 }
